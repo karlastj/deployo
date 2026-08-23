@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  zz-fastapi-dev206:
+    image: ${DOCKERHUB_USERNAME}/zzbe206:latest
+    container_name: zz-fastapi-dev206
+    restart: always
+    ports:
+      - "9206:8000"
+    environment:
+      - DB_IP=${DB_IP}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}

@@ -1,0 +1,19 @@
+# 1. Tajne i konfiguracije
+.env
+
+# 2. Python predmemorija i bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# 3. Virtualna okruženja
+venv/
+.venv/
+env/
+
+# 4. Postavke editor-a
+.vscode/
+
+# 5. Logovi i baze s lokalnog računala
+*.log
+*.sqlite3
