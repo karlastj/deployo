@@ -1,0 +1,7 @@
+all:
+  hosts:
+    production_server:
+      ansible_host: 185.2.102.70
+      ansible_user: root
+      ansible_connection: ssh
+      ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
