@@ -47,10 +47,9 @@ jobs:
           PROD_USERNAME: ${{ secrets.PROD_USERNAME }}
           PROD_PASSWORD: ${{ secrets.PROD_PASSWORD }}
         run: |
-          # Kreiranje inventory.ini datoteke (samo host i username)
+          # Kreiranje inventory.ini datoteke sa svim potrebnim parametrima za lozinku
           echo "[production]" > inventory.ini
-          echo "$PROD_HOST ansible_user=$PROD_USERNAME ansible_ssh_common_args='-o StrictHostKeyChecking=no'" >> inventory.ini
+          echo "$PROD_HOST ansible_user=$PROD_USERNAME ansible_ssh_pass='$PROD_PASSWORD' ansible_password='$PROD_PASSWORD' ansible_connection=ssh ansible_ssh_common_args='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'" >> inventory.ini
 
-          # Pokretanje ansible-playbooka s lozinkom proslijeđenom kroz environment varijablu
-          export ANSIBLE_STDOUT_CALLBACK=debug
-          sshpass -p "$PROD_PASSWORD" ansible-playbook -i inventory.ini ansible/playbook.yml --extra-vars "ansible_password=$PROD_PASSWORD"
+          # Pokretanje ansible-playbooka (bez sshpass-a, jer Ansible sam čita ansible_ssh_pass iz inventoryja)
+          ansible-playbook -i inventory.ini ansible/playbook.yml
