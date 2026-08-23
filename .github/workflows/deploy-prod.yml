@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Preuzimanje koda iz repozitorija
+      # 1. Preuzimanje koda (uključuje i ansible/playbook.yml)
       - name: Checkout repository
         uses: actions/checkout@v3
 
@@ -21,7 +21,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # 3. Izgradnja i slanje (push) Docker imagea na Docker Hub
+      # 3. Izgradnja i slanje Docker imagea na Docker Hub
       - name: Build and push Docker image
         uses: docker/build-push-action@v4
         with:
@@ -29,35 +29,26 @@ jobs:
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/zzbe206:latest
 
-      # 4. Spajanje na PROD server preko SSH-a, skidanje imagea i pokretanje servisa
-      - name: Deploy to PROD Server via SSH
-        uses: appleboy/ssh-action@v1.0.0
-        with:
-          host: ${{ secrets.PROD_HOST }}
-          username: ${{ secrets.PROD_USERNAME }}
-          password: ${{ secrets.PROD_PASSWORD }}
-          script: |
-            # Ulazak u direktorij /dev206
-            cd /dev206
+      # 4. Instalacija Ansible-a i sshpass-a (potrebno za prijavu lozinkom)
+      - name: Install Ansible and sshpass
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ansible sshpass
 
-            # Generiranje docker-compose.yml u /dev206
-            cat << 'EOF' > docker-compose.yml
-            version: '3.8'
+      # 5. Generiranje inventory-ja i pokretanje Ansible Playbooka
+      - name: Run Ansible Playbook
+        env:
+          DB_IP: ${{ secrets.DB_IP }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          PROD_HOST: ${{ secrets.PROD_HOST }}
+          PROD_USERNAME: ${{ secrets.PROD_USERNAME }}
+          PROD_PASSWORD: ${{ secrets.PROD_PASSWORD }}
+        run: |
+          # Stvaranje privremenog inventory-ja s root korisnikom i lozinkom
+          echo "[production]" > inventory.ini
+          echo "$PROD_HOST ansible_user=$PROD_USERNAME ansible_ssh_pass='$PROD_PASSWORD' ansible_ssh_common_args='-o StrictHostKeyChecking=no'" >> inventory.ini
 
-            services:
-              zz-fastapi-dev206:
-                image: ${{ secrets.DOCKERHUB_USERNAME }}/zzbe206:latest
-                container_name: zz-fastapi-dev206
-                restart: always
-                ports:
-                  - "9206:8000"
-                environment:
-                  - DB_IP=${{ secrets.DB_IP }}
-                  - DB_USERNAME=${{ secrets.DB_USERNAME }}
-                  - DB_PASSWORD=${{ secrets.DB_PASSWORD }}
-            EOF
-
-            # Prijava na Docker Hub na PROD serveru i preuzimanje novog imagea
-            docker login -u ${{ secrets.DOCKERHUB_USERNAME }} -p ${{ secrets.DOCKERHUB_TOKEN }}
-            docker-compose pull
-            docker-compose up -d --remove-orphans
+          # Pokretanje odvojene Ansible skripte iz mape ansible/
+          ansible-playbook -i inventory.ini ansible/playbook.yml

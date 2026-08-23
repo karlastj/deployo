@@ -1,0 +1,32 @@
+- hosts: production
+  gather_facts: no
+  tasks:
+    - name: Ensure deployment directory exists
+      file:
+        path: /dev206
+        state: directory
+        mode: '0755'
+
+    - name: Generate docker-compose.yml from template
+      copy:
+        content: |
+          version: '3.8'
+          services:
+            zz-fastapi-dev206:
+              image: "{{ lookup('env', 'DOCKERHUB_USERNAME') }}/zzbe206:latest"
+              container_name: zz-fastapi-dev206
+              restart: always
+              ports:
+                - "9206:8000"
+              environment:
+                - DB_IP={{ lookup('env', 'DB_IP') }}
+                - DB_USERNAME={{ lookup('env', 'DB_USERNAME') }}
+                - DB_PASSWORD={{ lookup('env', 'DB_PASSWORD') }}
+        dest: /dev206/docker-compose.yml
+
+    - name: Pull latest image and restart containers
+      community.docker.docker_compose_v2:
+        project_src: /dev206
+        state: present
+        pull: always
+        restarted: yes
