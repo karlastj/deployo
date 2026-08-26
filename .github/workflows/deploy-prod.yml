@@ -35,8 +35,8 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/zz-dev206:${{ steps.vars.outputs.image_tag }}
-            ${{ secrets.DOCKERHUB_USERNAME }}/zz-dev206:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/zzbe206:${{ steps.vars.outputs.image_tag }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/zzbe206:v1
 
       - name: Install Ansible and sshpass
         run: |

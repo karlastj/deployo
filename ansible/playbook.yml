@@ -13,7 +13,7 @@
           version: '3.8'
           services:
             zz-fastapi-dev206:
-              image: "{{ lookup('env', 'DOCKERHUB_USERNAME') }}/zzbe206:latest"
+              image: "{{ lookup('env', 'DOCKERHUB_USERNAME') }}/zzbe206:v1"
               container_name: zz-fastapi-dev206
               restart: always
               ports:
