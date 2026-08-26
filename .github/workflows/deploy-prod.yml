@@ -47,11 +47,11 @@ jobs:
       - name: Run Ansible Playbook
         working-directory: ansible
         env:
-          ANSIBLE_PASSWORD: ${{ secrets.PROD_PASSWORD }}
+          PROD_PASSWORD: ${{ secrets.PROD_PASSWORD }}
           DB_IP: ${{ secrets.DB_IP }}
           DB_USERNAME: ${{ secrets.DB_USERNAME }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
           IMAGE_TAG: ${{ env.IMAGE_TAG }}
         run: |
-          sshpass -p "$ANSIBLE_PASSWORD" ansible-playbook -i inventory.yml playbook.yml
+          ansible-playbook -i inventory.yml playbook.yml -e "ansible_password=$PROD_PASSWORD"
