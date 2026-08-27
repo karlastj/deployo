@@ -1,12 +1,8 @@
 import os
-from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
-# 1. Automatski učitava lokalnu .env datoteku ako postoji
-load_dotenv()
-
-# Čitanje ENV varijabli koje će Docker proslijediti
+# Čitanje ENV varijabli koje Docker proslijeđuje
 DB_IP = os.getenv("DB_IP")
 DB_USERNAME = os.getenv("DB_USERNAME")
 DB_PASSWORD = os.getenv("DB_PASSWORD")
