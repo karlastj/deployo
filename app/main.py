@@ -2,9 +2,9 @@ from typing import List
 from fastapi import FastAPI, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from database import engine, get_db
-import db_models as models
-import pydantic_models as schemas
+from app.database import engine, get_db
+import app.db_models as models
+import app.pydantic_models as schemas
 
 # Kreiranje tablica u bazi (ako već ne postoje)
 models.Base.metadata.create_all(bind=engine)
