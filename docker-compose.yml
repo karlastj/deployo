@@ -4,7 +4,7 @@ services:
   zz-fastapi-dev206:
     image: ${DOCKERHUB_USERNAME}/zzbe206:v1
     container_name: zz-fastapi-dev206
-    restart: always
+    restart: unless-stopped
     ports:
       - "9206:8000"
     environment:
