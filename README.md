@@ -2,6 +2,7 @@ Store & Product API (FastAPI)
 
 A FastAPI application featuring CRUD and list endpoints for "store" and "product" resources (a one-to-many relationship: one store has multiple products; a product belongs to exactly one store and cannot exist without it).
 Structure
+
     db_models.py — SQLAlchemy ORM models (Store, Product)
     pydantic_models.py — Pydantic models for input (Create/Update) and output (response_model)
     database.py — Database configuration and session dependency
